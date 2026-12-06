@@ -1,0 +1,114 @@
+{
+  "threshold": 0.45,
+  "model_family": "XGBoost",
+  "categorical": {
+    "TypeofContact": [
+      "Company Invited",
+      "Self Enquiry"
+    ],
+    "Occupation": [
+      "Free Lancer",
+      "Large Business",
+      "Salaried",
+      "Small Business"
+    ],
+    "Gender": [
+      "Female",
+      "Male"
+    ],
+    "MaritalStatus": [
+      "Divorced",
+      "Married",
+      "Single",
+      "Unmarried"
+    ],
+    "Designation": [
+      "AVP",
+      "Executive",
+      "Manager",
+      "Senior Manager",
+      "VP"
+    ],
+    "ProductPitched": [
+      "Basic",
+      "Deluxe",
+      "King",
+      "Standard",
+      "Super Deluxe"
+    ]
+  },
+  "numeric": {
+    "Age": {
+      "min": 18.0,
+      "max": 61.0,
+      "median": 36.0,
+      "is_int": true
+    },
+    "CityTier": {
+      "min": 1.0,
+      "max": 3.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "NumberOfPersonVisiting": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0,
+      "is_int": true
+    },
+    "PreferredPropertyStar": {
+      "min": 3.0,
+      "max": 5.0,
+      "median": 3.0,
+      "is_int": true
+    },
+    "NumberOfTrips": {
+      "min": 1.0,
+      "max": 22.0,
+      "median": 3.0,
+      "is_int": true
+    },
+    "Passport": {
+      "min": 0.0,
+      "max": 1.0,
+      "median": 0.0,
+      "is_int": true
+    },
+    "OwnCar": {
+      "min": 0.0,
+      "max": 1.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "NumberOfChildrenVisiting": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "MonthlyIncome": {
+      "min": 1000.0,
+      "max": 98678.0,
+      "median": 22403.0,
+      "is_int": true
+    },
+    "PitchSatisfactionScore": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0,
+      "is_int": true
+    },
+    "NumberOfFollowups": {
+      "min": 1.0,
+      "max": 6.0,
+      "median": 4.0,
+      "is_int": true
+    },
+    "DurationOfPitch": {
+      "min": 5.0,
+      "max": 127.0,
+      "median": 14.0,
+      "is_int": true
+    }
+  }
+}

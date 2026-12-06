@@ -1,0 +1,85 @@
+name: Tourism Project Pipeline
+
+on:
+  push:
+    branches:
+      - main  # Automatically triggers on push to the main branch
+  workflow_dispatch:  # Allows a manual run from the Actions tab
+
+jobs:
+
+  register-dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Dependencies
+        run: pip install -r tourism_project/model_building/requirements.txt
+      - name: Upload Dataset to Hugging Face Hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python tourism_project/model_building/data_register.py
+
+  data-prep:
+    needs: register-dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Dependencies
+        run: pip install -r tourism_project/model_building/requirements.txt
+      - name: Run Data Preparation
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python tourism_project/model_building/prep.py
+
+  model-training:
+    needs: data-prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Dependencies
+        run: pip install -r tourism_project/model_building/requirements.txt
+      - name: Start MLflow Server
+        run: |
+          nohup mlflow server --host 0.0.0.0 --port 5000 > mlflow_server.log 2>&1 &  # Run MLflow in the background
+          sleep 10  # Wait for the server to start
+      - name: Model Building
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MLFLOW_TRACKING_URI: http://localhost:5000
+        run: python tourism_project/model_building/train.py
+
+  verify-deployment:
+    runs-on: ubuntu-latest
+    needs: [model-training, data-prep, register-dataset]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Dependencies
+        run: pip install -r tourism_project/model_building/requirements.txt
+      - name: Verify the registered model loads and predicts
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import os, json, joblib, pandas as pd
+          from huggingface_hub import HfApi, hf_hub_download
+          token = os.environ["HF_TOKEN"]
+          user = HfApi(token=token).whoami()["name"]
+          repo = f"{user}/tourism-wellness-model"
+          model = joblib.load(hf_hub_download(repo, "best_tourism_model_v1.joblib", token=token))
+          meta = json.load(open(hf_hub_download(repo, "app_metadata.json", token=token)))
+          row = {c: v[0] for c, v in meta["categorical"].items()}
+          row.update({c: s["median"] for c, s in meta["numeric"].items()})
+          print("Sample purchase probability:", model.predict_proba(pd.DataFrame([row]))[0, 1])
+          EOF

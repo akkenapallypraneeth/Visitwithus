@@ -1,0 +1,7 @@
+mlruns/
+mlartifacts/
+__pycache__/
+*.pyc
+*.joblib
+mlflow_server.log
+.ipynb_checkpoints/
